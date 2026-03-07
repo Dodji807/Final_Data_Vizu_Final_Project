@@ -4,14 +4,14 @@ output:
   flexdashboard::flex_dashboard:
     self_contained: true
     orientation: rows
-    vertical_layout: fill
+    vertical_layout: scroll
     theme: 
       version: 4
       bootswatch: cosmo
     social: ["facebook", "twitter"]
     navbar:
       - { title: "EDLD 652 | Winter 2026", align: left }
-      - { title: "Dodjivi Amekoudji |Special Education PhD Student | University of Oregon", align: right }
+      - { title: "Dodjivi Amekoudji | Special Education PhD Student | University of Oregon", align: right }
       - { icon: "fa-github", href: "https://github.com/Dodji807", align: right }
       - { icon: "fa-linkedin", href: "https://www.linkedin.com/in/dodjivi-amekoudji", align: right }
 ---
@@ -155,14 +155,13 @@ Page {data-width=350}
 ### ***RQ3: Which states show the highest improvement index with Tier 2 and 3 supports?***
 
 ```{r}
-# 1. State Lookup Table
+# 1. State Lookup Table (Remains the same)
 state_lookup <- data.frame(
   full_name = c("Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"),
   code = c("AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY")
 )
 
 # 2. Data Preparation (RQ3)
-# Ensure you use the exact dataframe name (df) you loaded earlier
 state_plot_data <- df %>%
   filter(s_Delivery_Method_Small_Group == 1 | s_Delivery_Method_Individual == 1) %>%
   select(f_Improvement_Index, starts_with("s_Region_State_")) %>%
@@ -177,7 +176,7 @@ state_plot_data <- df %>%
   summarise(Avg_Improvement = mean(f_Improvement_Index, na.rm = TRUE), .groups = "drop") %>%
   inner_join(state_lookup, by = c("state_clean" = "full_name"))
 
-# 3. The Map Plotting (Only runs if data exists)
+# 3. Updated Map Plotting
 if (exists("state_plot_data") && nrow(state_plot_data) > 0) {
   plot_geo(state_plot_data, locationmode = 'USA-states') %>%
     add_trace(
@@ -195,10 +194,11 @@ if (exists("state_plot_data") && nrow(state_plot_data) > 0) {
         showland = TRUE,
         landcolor = toRGB("gray95")
       ),
-      height = 800, 
-      margin = list(l = 0, r = 0, b = 0, t = 0),
+      height = 600, # Reduced from 800 for better fit
+      margin = list(l = 20, r = 20, b = 20, t = 20),
       dragmode = FALSE 
     ) %>%
+    colorbar(title = "Avg Improvement") %>% # Re-added colorbar for context
     config(displayModeBar = FALSE, scrollZoom = FALSE)
 } else {
   print("Data not found. Please check if 'df' is loaded correctly.")
