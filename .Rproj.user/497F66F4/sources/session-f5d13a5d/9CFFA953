@@ -3,9 +3,9 @@
     "path": "~/Desktop/Data-Vizu_Final/index.Rmd",
     "project_path": "index.Rmd",
     "type": "r_markdown",
-    "hash": "1042199363",
+    "hash": "3780473323",
     "contents": "",
-    "dirty": true,
+    "dirty": false,
     "created": 1772863858755.0,
     "source_on_save": true,
     "relative_order": 2,
@@ -13,15 +13,16 @@
         "tempName": "Untitled2",
         "source_window_id": "",
         "Source": "Source",
-        "cursorPosition": "0,3",
-        "scrollLine": "0"
+        "cursorPosition": "13,68",
+        "scrollLine": "0",
+        "last_setup_crc32": "f5d13a5d558b29b9"
     },
     "folds": "",
-    "lastKnownWriteTime": 1772878445,
+    "lastKnownWriteTime": 1772879713,
     "encoding": "UTF-8",
     "collab_server": "",
     "source_window": "",
-    "last_content_update": 1772878666024,
+    "last_content_update": 1772879713546,
     "read_only": false,
     "read_only_alternatives": []
 }
