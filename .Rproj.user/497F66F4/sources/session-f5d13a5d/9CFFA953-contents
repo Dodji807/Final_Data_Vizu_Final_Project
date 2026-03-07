@@ -14,8 +14,9 @@ output:
       - { title: "Dodjivi Amekoudji | University of Oregon", align: right }
       - { icon: "fa-github", href: "https://github.com/Dodji807", align: right }
       - { icon: "fa-linkedin", href: "https://www.linkedin.com/in/dodjivi-amekoudji", align: right }
-      - { title: "<span style='color: #154734;'>UO Scholar</span>", href: "https://uoregon.edu", align: right }
+      - { title: "<span style='color: #154734; font-weight: bold;'>UO Scholar</span>", href: "https://uoregon.edu", align: right }
 ---
+
 
 
 ```{r setup, include=FALSE}
