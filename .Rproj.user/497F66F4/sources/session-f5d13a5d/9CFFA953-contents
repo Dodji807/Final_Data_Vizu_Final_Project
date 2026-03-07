@@ -1,0 +1,201 @@
+---
+title: "MTSS Effectiveness: A Visual Analysis of Student Growth and Geographic Equity"
+output: 
+  flexdashboard::flex_dashboard:
+    orientation: rows
+    vertical_layout: fill
+    theme: 
+      version: 4
+      bootswatch: cosmo
+    social: ["facebook", "twitter"]
+    navbar:
+      - { title: "EDLD 652 | Winter 2026", align: left }
+      - { title: "Dodjivi Amekoudji | Special Education Ph.D. Student | University of Oregon", align: right }
+      - { icon: "fa-github", href: "https://github.com/dodjivi", align: right }
+      - { icon: "fa-linkedin", href: "https://www.linkedin.com/in/dodjivi-amekoudji", align: right }
+
+---
+
+```{r setup, include=FALSE}
+
+# Global options to hide code from the audience
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+# Load the necessary libraries
+library(tidyverse)
+library(plotly)
+library(viridis)
+library(here)
+library(usmap)
+library(flexdashboard)
+library(dplyr)
+
+# Load the data and explicitly name it 'df'
+# This step prevents R from confusing 'df' with the built-in function.
+file_path <- here("data", "Interventions_Studies_And_Findings_clean.csv")
+df <- read.csv(file_path, stringsAsFactors = FALSE)
+
+# Initial cleaning to ensure columns are numeric
+df <- df %>%
+  mutate(
+    f_Improvement_Index = as.numeric(as.character(f_Improvement_Index)),
+    # Use coalesce to handle any missing values in delivery methods
+    s_Delivery_Method_Whole_Class = coalesce(as.numeric(as.character(i_Delivery_Method_Whole_Class)), 0),
+    s_Delivery_Method_Small_Group = coalesce(as.numeric(as.character(i_Delivery_Method_Small_Group)), 0)
+  )
+
+```
+
+Column {data-width=650}
+-----------------------------------------------------------------------
+
+### ***RQ1: Which between Tier 1, Tier 2, or Tier 3 yield more effective outcomes for students?*** 
+
+```{r}
+# Analysis for RQ1: Comparing Tiers 1, 2, and 3
+# This comparison evaluates outcomes across the MTSS framework.
+
+rq1_data <- df %>% 
+  summarise( 
+    `Tier 1 (Whole Class)` = mean(f_Improvement_Index[s_Delivery_Method_Whole_Class == 1], na.rm = TRUE), 
+    `Tier 2 (Small Group)` = mean(f_Improvement_Index[s_Delivery_Method_Small_Group == 1], na.rm = TRUE),
+    `Tier 3 (Individual)`  = mean(f_Improvement_Index[s_Delivery_Method_Individual == 1], na.rm = TRUE)
+  ) %>% 
+  pivot_longer(cols = everything(), names_to = "Tier", values_to = "Avg_Improvement")
+
+# Create the visualization with colorblind-friendly hex codes
+p1 <- ggplot(rq1_data, aes(x = factor(Tier, levels = c("Tier 1 (Whole Class)", "Tier 2 (Small Group)", "Tier 3 (Individual)")), 
+                           y = Avg_Improvement, 
+                           fill = Tier)) + 
+  geom_col(width = 0.5) + 
+  geom_text(aes(label = round(Avg_Improvement, 2)), vjust = -0.5, fontface = "bold") +
+  theme_minimal(base_size = 9) + 
+  labs(
+    x = "MTSS Support Tier", 
+    y = "Average Improvement Index"
+  ) + 
+  # Colorblind-friendly palette (Blue, Orange-Yellow, Bluish-Green)
+  scale_fill_manual(values = c("#0072B2", "#E69F00", "#009E73")) + 
+  theme(
+    legend.position = "none",
+    panel.grid.major.x = element_blank()
+  )
+
+# Convert to interactive plotly object
+ggplotly(p1)
+```
+
+{.sidebar}
+--------
+
+**Project Overview**:
+
+This project examines how different levels of support in the Multi-Tiered System of Supports (MTSS) framework affect student growth. We use data from the What Works Clearinghouse (WWC), covering research from 1983 to 2021 (2022-2023 release). The goal is to identify which tiers of support help students improve the most based on the research findings.We also assess how student growth differ between minority and non-minority students.Finally, we investigate which states show the highest improvement index with Tier 2 and 3 supports. 
+
+
+**Research Questions**:
+
+
+**1-** Which between Tier 1, Tier 2, or Tier 3 yield more effective outcomes for students? 
+
+**2-**Does the Improvement Index for students from CLD backgrounds differ from that of the general student population?
+
+**3-**Which states show the highest improvement index with Tier 2 and 3 supports?
+
+
+
+
+Column {data-width=650}
+-----------------------------------------------------------------------
+
+### ***RQ2: Does the Improvement Index for students from CLD backgrounds differ from that of the general student population? *** 
+
+```{r}
+# 1. Prepare the data for the dot plot
+# This compares Culturally and Linguistically Diverse (CLD) backgrounds to the rest of the population.
+cld_summary <- df %>%
+  filter(!is.na(s_Demographics_Sample_Minority)) %>%
+  mutate(Student_Group = ifelse(s_Demographics_Sample_Minority > 50, 
+                                "Students from CLD Backgrounds", 
+                                "General Student Population")) %>%
+  group_by(Student_Group) %>%
+  summarise(
+    Avg_Improvement = mean(f_Improvement_Index, na.rm = TRUE)
+  )
+
+# 2. Create the Dot Plot
+p2_dot <- ggplot(cld_summary, aes(x = Avg_Improvement, y = Student_Group, color = Student_Group)) +
+  # Add a "lollipop" line for visual connection
+  geom_segment(aes(x = 0, xend = Avg_Improvement, y = Student_Group, yend = Student_Group), 
+               color = "grey80", size = 1.2) +
+  # Add the large dots
+  geom_point(size = 10) +
+  # Add white text inside the dots for the improvement index value
+  geom_text(aes(label = round(Avg_Improvement, 2)), color = "white", fontface = "bold", size = 3.5) +
+  # Colors MUST match the Student_Group labels exactly
+  scale_color_manual(values = c("Students from CLD Backgrounds" = "#E69F00", 
+                                "General Student Population" = "#0072B2")) + 
+  theme_minimal(base_size = 11) +
+  labs(
+    x = "Average Percentile Gain (Improvement Index)",
+    y = ""
+  ) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_blank()
+  )
+
+# 3. Render the interactive plot
+ggplotly(p2_dot)
+
+```
+
+Page {data-width=350}
+------------------------
+
+### ***RQ3: Which states show the highest improvement index with Tier 2 and 3 supports?***
+
+```{r}
+
+# 1. Essential State Lookup for Plotly
+state_lookup <- data.frame(
+  full_name = c("Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"),
+  code = c("AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY")
+)
+
+# 2. Data Preparation for RQ3
+# Filtering for Small Group (Tier 2) and Individual (Tier 3)
+state_plot_data <- df %>%
+  filter(s_Delivery_Method_Small_Group == 1 | s_Delivery_Method_Individual == 1) %>%
+  select(f_Improvement_Index, starts_with("s_Region_State_")) %>%
+  select(-contains("Midwest"), -contains("Northeast"), -contains("South"), 
+         -contains("West"), -contains("DC"), -contains("U_S__Region")) %>%
+  pivot_longer(cols = starts_with("s_Region_State_"), 
+               names_to = "State_Name", values_to = "Is_Present") %>%
+  filter(Is_Present == 1) %>%
+  mutate(state_clean = str_remove(State_Name, "s_Region_State_"),
+         state_clean = str_replace_all(state_clean, "_", " ")) %>%
+  group_by(state_clean) %>%
+  summarise(Avg_Improvement = mean(f_Improvement_Index, na.rm = TRUE)) %>%
+  inner_join(state_lookup, by = c("state_clean" = "full_name"))
+
+# 3. Create the Interactive Map
+plot_geo(state_plot_data, locationmode = 'USA-states') %>%
+  add_trace(
+    z = ~Avg_Improvement, 
+    locations = ~code, 
+    color = ~Avg_Improvement, 
+    colors = "Blues",
+    text = ~paste0("State: ", state_clean, "<br>Avg Improvement: ", round(Avg_Improvement, 2)),
+    hoverinfo = "text"
+  ) %>%
+  layout(
+    geo = list(scope = 'usa', projection = list(type = 'albers usa')),
+    margin = list(l = 0, r = 0, b = 0, t = 0)
+  ) %>%
+  config(displayModeBar = FALSE)
+```
+
+
+
+
