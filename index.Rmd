@@ -2,6 +2,7 @@
 title: "MTSS Effectiveness: A Visual Analysis of Student Growth and Geographic Equity"
 output: 
   flexdashboard::flex_dashboard:
+    self_contained: true
     orientation: rows
     vertical_layout: fill
     theme: 
@@ -10,11 +11,12 @@ output:
     social: ["facebook", "twitter"]
     navbar:
       - { title: "EDLD 652 | Winter 2026", align: left }
-      - { title: "Dodjivi Amekoudji | Special Education Ph.D. Student | University of Oregon", align: right }
-      - { icon: "fa-github", href: "https://github.com/dodjivi", align: right }
+      - { title: "Dodjivi Amekoudji | University of Oregon", align: right }
+      - { icon: "fa-github", href: "https://github.com/Dodji807", align: right }
       - { icon: "fa-linkedin", href: "https://www.linkedin.com/in/dodjivi-amekoudji", align: right }
-
+      - { title: "<span style='color: #154734;'>UO Scholar</span>", href: "https://uoregon.edu", align: right }
 ---
+
 
 ```{r setup, include=FALSE}
 
@@ -31,8 +33,7 @@ library(dplyr)
 
 # Load the data and explicitly name it 'df'
 # This step prevents R from confusing 'df' with the built-in function.
-file_path <- here("data", "Interventions_Studies_And_Findings_clean.csv")
-df <- read.csv(file_path, stringsAsFactors = FALSE)
+df <- read.csv("data/Interventions_Studies_And_Findings_clean.csv", stringsAsFactors = FALSE)
 
 # Initial cleaning to ensure columns are numeric
 df <- df %>%
