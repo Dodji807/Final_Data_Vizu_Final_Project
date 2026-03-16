@@ -12,7 +12,6 @@ output:
       - { title: "Dodjivi Amekoudji | PhD Student | University of Oregon", align: right }
       - { icon: "fa-github", href: "https://github.com/Dodji807", align: right }
       - { icon: "fa-linkedin", href: "https://www.linkedin.com/in/dodjivi-amekoudji", align: right }
-runtime: shiny
 ---
 
 ```{r}
