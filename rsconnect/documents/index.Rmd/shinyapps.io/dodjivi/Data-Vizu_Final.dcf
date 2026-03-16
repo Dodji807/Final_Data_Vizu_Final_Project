@@ -5,7 +5,7 @@ account: dodjivi
 server: shinyapps.io
 hostUrl: https://api.shinyapps.io/v1
 appId: 16837796
-bundleId: 11675664
+bundleId: 11714815
 url: https://dodjivi.shinyapps.io/Data-Vizu_Final/
 version: 1
 asMultiple: FALSE
